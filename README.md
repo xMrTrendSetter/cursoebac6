@@ -147,8 +147,8 @@ pelo volume e encerra os containers. Isso permite validar a entrega em um
 servidor Linux do GitHub sem instalar Docker no seu computador.
 
 Depois de publicar, abra a aba **Actions** do repositório e acompanhe
-**Validar API e containers**. A validação completa só estará confirmada quando
-essa execução terminar com sucesso. Também é possível iniciá-la manualmente
+**Validar API e containers**. A cada alteração, confirme que a nova execução
+terminou com sucesso. Também é possível iniciá-la manualmente
 pelo botão **Run workflow**.
 
 Como alternativa opcional, com Python de 3.12 a 3.14 e Poetry 2.4.1 instalados:
@@ -169,9 +169,14 @@ testes automatizados passaram localmente com Python 3.14.
 A sintaxe YAML do Compose foi validada, e o Uvicorn respondeu por HTTP real
 nas rotas `/health` e `/pokemons/4`.
 
-O build e a execução completos em Docker precisam ser verificados em um ambiente
-com Docker: ele não estava disponível na máquina usada para preparar a entrega.
-Os comandos acima permitem reproduzir essa verificação.
+O fluxo completo em Docker foi aprovado em um servidor Linux do GitHub Actions:
+build sem cache, instalação das dependências com Poetry, testes automatizados,
+inicialização e verificação de saúde pelo Compose, consultas HTTP,
+recarregamento do código pelo volume e encerramento dos containers.
+
+[Execução aprovada da validação Docker](https://github.com/xMrTrendSetter/cursoebac6/actions/runs/47229679449).
+Não foi necessário reiniciar o computador ou instalar Docker localmente para
+realizar essa validação. Os comandos deste README permitem reproduzi-la.
 
 O arquivo `pokedex.py` contém o exercício de terminal e é independente da API.
 O catálogo HTTP fica em `catalogo.py`.
