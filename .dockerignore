@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.venvs
+.poetry-cache
+__pycache__
+*.py[cod]
+.pytest_cache
+.env
+.env.*
+tests
+README.md
+.idea
+.vscode

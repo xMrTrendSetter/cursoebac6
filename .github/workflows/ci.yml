@@ -1,0 +1,44 @@
+name: Validar API e containers
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v6
+
+      - name: Validar a configuração do Compose
+        run: docker compose config --quiet
+
+      - name: Construir a imagem do zero
+        run: docker compose build --no-cache
+
+      - name: Validar Poetry e executar testes da API
+        run: >-
+          docker compose run --rm --no-deps api sh -c
+          "poetry check --lock && poetry install --no-root --no-ansi && python -m unittest discover -s tests -v"
+
+      - name: Iniciar e aguardar a verificação de saúde
+        run: docker compose up -d --wait --wait-timeout 90
+
+      - name: Testar HTTP e recarregamento do código pelo volume
+        run: python3 tests/smoke.py --check-reload
+
+      - name: Mostrar estado e logs
+        if: always()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color
+
+      - name: Encerrar os containers
+        if: always()
+        run: docker compose down --volumes --remove-orphans
